@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INÈS SHOP – Boutique Chic</title>
+  <meta name="description" content="INÈS SHOP — Vente de vêtements et de chaussures pour femmes et hommes.">
+  <style>
+    :root{
+      --bg:#fff0f5;
+      --accent:#e75480;
+      --text:#2d2d2d;
+      --muted:#777;
+      --card:#ffffff;
+      --radius:16px;
+      --maxwidth:1100px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(180deg,#fff0f5,#ffe6f0);
+      color:var(--text);
+      display:flex;justify-content:center;padding:40px 16px;
+    }
+    .container{width:100%;max-width:var(--maxwidth)}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+    .brand{display:flex;align-items:center;gap:10px;}
+    .logo{width:60px;height:60px;border-radius:14px;background:var(--accent);
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+      font-size:20px;box-shadow:0 6px 18px rgba(231,84,128,0.3);}
+    h1{font-size:24px;margin:0;color:var(--accent);}
+    .muted{color:var(--muted);font-size:13px;}
+    nav a{margin:0 8px;color:var(--accent);text-decoration:none;font-weight:500;}
+    nav a:hover{text-decoration:underline;}
+    main{display:grid;grid-template-columns:1fr 350px;gap:20px;}
+    .hero{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 8px 22px rgba(0,0,0,0.1);}
+    .hero h2{color:var(--accent);font-size:28px;margin-bottom:10px;}
+    .hero p{color:var(--muted);font-size:15px;margin-bottom:18px;}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+    .product{background:var(--card);border-radius:var(--radius);padding:10px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+    .product img{width:100%;height:200px;object-fit:cover;border-radius:var(--radius);}
+    .product h3{font-size:16px;margin-top:10px;color:var(--accent);}
+    .product p{margin:6px 0;color:var(--text);font-weight:600;}
+    .side{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 8px 22px rgba(0,0,0,0.05);}
+    form{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+    input,textarea,button{padding:10px;border-radius:8px;border:1px solid #ddd;}
+    button{background:var(--accent);color:#fff;border:none;font-weight:600;cursor:pointer;}
+    button:hover{opacity:0.9;}
+    footer{text-align:center;margin-top:20px;color:var(--muted);font-size:13px;}
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">IS</div>
+      <div>
+        <h1>INÈS SHOP</h1>
+        <div class="muted">Boutique de vêtements et chaussures</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#articles">Articles</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="articles">
+      <h2>Découvrez nos nouveautés</h2>
+      <p>INÈS SHOP vous propose des vêtements et chaussures de qualité à prix abordables.</p>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <h3 style="margin-top:20px;color:var(--accent)">Ajouter un nouvel article</h3>
+      <form id="addProductForm">
+        <input type="text" name="title" placeholder="Nom de l'article" required>
+        <input type="text" name="price" placeholder="Prix (en FCFA)" required>
+        <input type="url" name="image" placeholder="Lien de l'image (URL)" required>
+        <button type="submit">Ajouter l'article</button>
+      </form>
+    </section>
+
+    <aside class="side" id="contact">
+      <h2 style="color:var(--accent);">Contactez-nous</h2>
+      <p>Pour toute commande ou question, contactez INÈS SHOP directement sur WhatsApp :</p>
+      <a href="https://wa.me/22657964114" target="_blank"><button>📱 WhatsApp : +226 57 96 41 14</button></a>
+
+      <form id="contactForm">
+        <input name="name" placeholder="Votre nom" required>
+        <input name="email" placeholder="Votre email" type="email" required>
+        <textarea name="message" placeholder="Votre message"></textarea>
+        <button type="submit">Envoyer</button>
+      </form>
+      <div id="status" class="muted"></div>
+    </aside>
+  </main>
+
+  <footer>© 2025 INÈS SHOP — Votre élégance, notre passion.</footer>
+</div>
+
+<script>
+async function loadProducts(){
+  try {
+    const res = await fetch('/api/products');
+    const products = await res.json();
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = '';
+    products.forEach(p=>{
+      const card = document.createElement('div');
+      card.className='product';
+      card.innerHTML=`<img src="${p.image_url}" alt="${p.title}"><h3>${p.title}</h3><p>Prix : ${p.price} ${p.currency}</p>`;
+      grid.appendChild(card);
+    });
+  } catch(e){console.error(e);}
+}
+loadProducts();
+
+document.getElementById('addProductForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const f = e.target;
+  const data = {title:f.title.value,image:f.image.value,price:f.price.value};
+  try{
+    const res = await fetch('/api/product',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data)
+    });
+    const result = await res.json();
+    if(result.ok){
+      const grid = document.getElementById('productGrid');
+      const card=document.createElement('div');
+      card.className='product';
+      card.innerHTML=`<img src="${data.image}" alt="${data.title}"><h3>${data.title}</h3><p>Prix : ${data.price} FCFA</p>`;
+      grid.prepend(card);
+      f.reset();
+    }
+  }catch(err){console.error(err);}
